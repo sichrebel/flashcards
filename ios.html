@@ -1,0 +1,1858 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Flashcards DE–UK — тренажер слів</title>
+  <style>
+    :root {
+      --bg: #020617;
+      --bg-surface: rgba(15, 23, 42, 0.96);
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.15);
+      --text-main: #e2e8f0;
+      --text-muted: #94a3b8;
+      --border-subtle: rgba(148, 163, 184, 0.2);
+      --card-border: rgba(148, 163, 184, 0.35);
+      --danger: #ef4444;
+    }
+
+    body.theme-light {
+      --bg: #f1f5f9;
+      --bg-surface: #ffffff;
+      --accent: #0ea5e9;
+      --accent-soft: rgba(14, 165, 233, 0.1);
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border-subtle: rgba(148, 163, 184, 0.6);
+      --card-border: rgba(148, 163, 184, 0.8);
+      --danger: #dc2626;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top left, #0f172a 0, var(--bg) 40%, #000 100%);
+      color: var(--text-main);
+      padding: 20px;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    header {
+      max-width: 1000px;
+      margin: 0 auto 8px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.7rem;
+      color: #f9fafb;
+    }
+    body.theme-light h1 {
+      color: #0f172a;
+    }
+    .subtitle {
+      margin: 6px 0 0;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    nav {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    nav button {
+      border: none;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text-main);
+      border: 1px solid rgba(148, 163, 184, 0.6);
+    }
+    body.theme-light nav button {
+      background: #e2e8f0;
+    }
+    nav button.active {
+      background: linear-gradient(135deg, var(--accent), #0ea5e9);
+      color: #0b1120;
+      border-color: transparent;
+    }
+
+    main {
+      max-width: 1000px;
+      margin: 0 auto;
+      background: var(--bg-surface);
+      padding: 18px;
+      border-radius: 16px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.7);
+    }
+    body.theme-light main {
+      box-shadow: 0 12px 24px rgba(148, 163, 184, 0.4);
+    }
+
+    h2 { margin-top: 0; font-size: 1.3rem; }
+    h3 { margin: 0 0 6px; font-size: 1rem; }
+
+    .hint {
+      margin: 0 0 12px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+    .mini-hint {
+      margin-top: 6px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    code {
+      background: rgba(15, 23, 42, 0.9);
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+    }
+    body.theme-light code {
+      background: #e2e8f0;
+      border-color: #cbd5f5;
+    }
+
+    .input-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 8px;
+    }
+    .input-block {
+      flex: 1 1 280px;
+      background: rgba(15, 23, 42, 0.98);
+      border-radius: 12px;
+      padding: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+    }
+    body.theme-light .input-block {
+      background: #f8fafc;
+    }
+
+    textarea {
+      width: 100%;
+      resize: vertical;
+      min-height: 160px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      padding: 10px;
+      background: rgba(15, 23, 42, 0.92);
+      color: var(--text-main);
+      font-size: 0.95rem;
+    }
+    body.theme-light textarea {
+      background: #ffffff;
+    }
+    textarea::placeholder {
+      color: rgba(148, 163, 184, 0.7);
+    }
+
+    input[type="file"],
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      margin: 6px 0;
+      font-size: 0.9rem;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text-main);
+    }
+    body.theme-light input[type="file"],
+    body.theme-light input[type="text"],
+    body.theme-light input[type="number"],
+    body.theme-light select {
+      background: #ffffff;
+    }
+    input[type="number"] {
+      width: 80px;
+      display: inline-block;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--accent), #0ea5e9);
+      color: #0b1120;
+      font-weight: 600;
+      box-shadow: 0 10px 18px rgba(8, 47, 73, 0.65);
+      margin-top: 8px;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.1s ease, color 0.1s ease;
+    }
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 16px rgba(15, 23, 42, 0.75);
+    }
+    button:active {
+      transform: translateY(0);
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.8);
+    }
+    button.secondary {
+      background: rgba(15, 23, 42, 0.95);
+      color: var(--text-main);
+      box-shadow: none;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      margin-left: 4px;
+    }
+    body.theme-light button.secondary {
+      background: #e2e8f0;
+    }
+    button.small-star {
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      margin-top: 0;
+    }
+    button.danger {
+      background: var(--danger);
+      box-shadow: 0 10px 18px rgba(127, 29, 29, 0.65);
+      color: #fef2f2;
+      border-color: transparent;
+    }
+    /* додатково фіксуємо для світлої теми, щоб не "просвічувалась" */
+    body.theme-light button.danger {
+      background: var(--danger);
+      color: #fef2f2;
+      box-shadow: 0 10px 18px rgba(127, 29, 29, 0.45);
+      border-color: transparent;
+    }
+    button:disabled {
+      opacity: 0.6;
+      cursor: default;
+      box-shadow: none;
+      transform: none;
+    }
+
+    .parse-result {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--text-main);
+    }
+    body.theme-light .parse-result {
+      background: #f8fafc;
+    }
+
+    .hidden { display: none; }
+
+    /* Home / stats */
+    #stats-overview p {
+      margin: 4px 0;
+      font-size: 0.9rem;
+    }
+    #heatmap {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px dashed var(--border-subtle);
+      font-size: 0.75rem;
+    }
+    .heatmap-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px;
+    }
+    .heat-cell {
+      width: 12px;
+      height: 12px;
+      border-radius: 2px;
+      background: #020617;
+    }
+    body.theme-light .heat-cell {
+      background: #e2e8f0;
+    }
+
+    /* Deck list */
+    #decks-section {
+      margin-bottom: 18px;
+    }
+    .deck-list-empty {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+    .deck-item {
+      border-radius: 12px;
+      border: 1px solid var(--card-border);
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      background: rgba(15, 23, 42, 0.98);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    body.theme-light .deck-item {
+      background: #ffffff;
+    }
+    .deck-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .deck-name {
+      font-weight: 600;
+      font-size: 0.98rem;
+    }
+    .deck-meta {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-align: right;
+    }
+    .deck-buttons {
+      margin-top: 4px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* Cards */
+    #cards-section { margin-top: 10px; }
+    .top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .card {
+      background: radial-gradient(circle at top left, #020617, #020617);
+      border-radius: 16px;
+      padding: 20px;
+      min-height: 170px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      border: 1px solid var(--card-border);
+    }
+    body.theme-light .card {
+      background: #ffffff;
+    }
+    .word-de {
+      font-size: 2rem;
+      color: #e5f2ff;
+      text-align: center;
+      letter-spacing: 0.04em;
+    }
+    body.theme-light .word-de {
+      color: #0f172a;
+    }
+    .word-uk {
+      margin-top: 12px;
+      font-size: 1.3rem;
+      color: #f97316;
+      text-align: center;
+    }
+    .article {
+      display: block;
+      font-size: 0.9rem;
+      text-transform: lowercase;
+      color: var(--accent);
+      margin-bottom: 2px;
+    }
+    .example {
+      display: block;
+      margin-top: 8px;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+    }
+    .controls {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+    .session-end-row {
+      margin-top: 10px;
+      display: flex;
+      justify-content: flex-end;
+    }
+    .finished {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid var(--card-border);
+      font-size: 0.95rem;
+      text-align: center;
+    }
+    body.theme-light .finished {
+      background: #f8fafc;
+    }
+
+    footer {
+      max-width: 1000px;
+      margin: 16px auto 0;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* ---------- Адаптація під iPhone / iPad ---------- */
+    @media (max-width: 768px) {
+      body {
+        padding: 10px;
+      }
+      header {
+        margin-bottom: 6px;
+      }
+      h1 {
+        font-size: 1.4rem;
+      }
+      main {
+        padding: 12px;
+        border-radius: 12px;
+      }
+      .input-row {
+        flex-direction: column;
+      }
+      .input-block {
+        padding: 8px;
+      }
+      nav {
+        gap: 6px;
+      }
+      nav button {
+        flex: 1 1 calc(50% - 6px);
+        text-align: center;
+        padding: 8px 6px;
+      }
+      button {
+        width: 100%;
+        text-align: center;
+      }
+      .deck-header-row {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .deck-meta {
+        text-align: left;
+      }
+      .card {
+        padding: 16px;
+        min-height: 180px;
+      }
+      .word-de {
+        font-size: 1.6rem;
+      }
+      .word-uk {
+        font-size: 1.2rem;
+      }
+      .top-row {
+        align-items: flex-start;
+      }
+      .session-end-row {
+        justify-content: center;
+      }
+    }
+
+    @media (max-width: 480px) {
+      h1 {
+        font-size: 1.3rem;
+      }
+      .subtitle {
+        font-size: 0.85rem;
+      }
+      .heat-cell {
+        width: 10px;
+        height: 10px;
+      }
+      .card {
+        min-height: 200px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Flashcards DE–UK</h1>
+    <p class="subtitle">
+      Менеджер німецьких слів: списки, картки, SRS, таймер, статистика.
+    </p>
+    <nav id="main-nav">
+      <button data-view="home" class="active">Меню</button>
+      <button data-view="decks">Списки слів</button>
+      <button data-view="new">Новий список</button>
+      <button data-view="settings">Налаштування</button>
+      <button id="nav-training">Навчання</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Головна (меню + статистика) -->
+    <section id="home-section">
+      <h2>Меню</h2>
+      <p class="hint">Обери, що хочеш зробити: створити список, продовжити навчання, переглянути статистику.</p>
+
+      <div class="input-row">
+        <div class="input-block">
+          <h3>Швидкі дії</h3>
+          <button id="quick-new">➕ Створити новий список</button>
+          <button id="quick-decks" class="secondary">📚 Відкрити списки слів</button>
+          <button id="quick-training" class="secondary">▶️ Продовжити навчання</button>
+        </div>
+        <div class="input-block">
+          <h3>Статистика навчання</h3>
+          <div id="stats-overview" class="parse-result">
+            Завантаження статистики...
+          </div>
+        </div>
+      </div>
+
+      <div id="heatmap" class="hidden"></div>
+    </section>
+
+    <!-- Списки слів -->
+    <section id="decks-section" class="hidden">
+      <h2>Списки слів</h2>
+      <p class="hint">Кожен список зберігається у браузері. Можеш повертатися до них у будь-який момент.</p>
+
+      <div id="resume-session" class="parse-result hidden"></div>
+
+      <div id="settings-panel" class="parse-result">
+        <strong>Налаштування сеансу</strong><br>
+        <label>
+          <input type="checkbox" id="shuffle-toggle">
+          🔀 Перемішувати слова у сеансі
+        </label>
+        <br>
+        <label>
+          <input type="checkbox" id="enable-word-timer">
+          Обмежити час на слово:
+        </label>
+        <input type="number" id="word-timer-seconds" min="3" max="120" value="20"> с
+      </div>
+
+      <div id="deck-list"></div>
+    </section>
+
+    <!-- Створення нового списку -->
+    <section id="input-section" class="hidden">
+      <h2>Створити або доповнити список</h2>
+      <p class="hint">
+        Кожен рядок = окрема картка. Перша колонка — німецьке слово (з артиклем або без),
+        далі — переклад(и). Розділювачі: <code>;</code>, <code>,</code> або табуляція.
+      </p>
+
+      <div class="input-row">
+        <div class="input-block">
+          <h3>Вставити текстом</h3>
+          <textarea id="words-text" placeholder="das Brot;хліб
+der Kopf;голова
+die Tablette;таблетка
+die Untersuchung;обстеження"></textarea>
+          <button id="parse-text-btn">Проаналізувати текст</button>
+        </div>
+
+        <div class="input-block">
+          <h3>Завантажити файл (CSV / TXT)</h3>
+          <input type="file" id="file-input" accept=".csv,.txt" />
+          <button id="parse-file-btn">Проаналізувати файл</button>
+          <p class="mini-hint">
+            Приклад рядка у файлі:<br />
+            <code>das Brot;хліб;булка</code><br />
+            <code>der Kopf;голова</code>
+          </p>
+        </div>
+      </div>
+
+      <div class="input-row" style="margin-top: 12px;">
+        <div class="input-block">
+          <h3>Додати слово вручну</h3>
+          <label class="mini-hint">Куди додавати:</label>
+          <select id="single-target-deck">
+            <option value="">(Новий список, який ти зараз створюєш)</option>
+          </select>
+          <input type="text" id="single-article" placeholder="Артикль (der / die / das) (опційно)" />
+          <input type="text" id="single-de" placeholder="Німецьке слово (без артикля, якщо заповнив артикль окремо)" />
+          <input type="text" id="single-uk" placeholder="Переклад українською" />
+          <input type="text" id="single-ex-de" placeholder="Речення німецькою (необов'язково)" />
+          <input type="text" id="single-ex-uk" placeholder="Переклад речення українською (необов'язково)" />
+          <button id="add-single-btn">Додати слово</button>
+          <p class="mini-hint">
+            Якщо обрано конкретний список у випадаючому меню — слово одразу додасться до нього.
+            Якщо залишити «Новий список» — слова підуть у новий ще не збережений список.
+          </p>
+        </div>
+        <div class="input-block">
+          <h3>Попередній перегляд нового списку</h3>
+          <div id="manual-preview" class="parse-result hidden"></div>
+        </div>
+      </div>
+
+      <div id="parse-result" class="parse-result hidden"></div>
+      <input type="text" id="deck-name" class="hidden" placeholder="Назва нового списку (опційно)" />
+      <button id="save-start-btn" class="hidden">Зберегти новий список і почати вивчення</button>
+    </section>
+
+    <!-- Налаштування (тема, шрифт) -->
+    <section id="settings-section" class="hidden">
+      <h2>Налаштування</h2>
+      <div class="parse-result">
+        <strong>Тема</strong><br>
+        <label><input type="radio" name="theme" value="dark"> Темна</label><br>
+        <label><input type="radio" name="theme" value="light"> Світла</label>
+      </div>
+      <div class="parse-result">
+        <strong>Розмір шрифту</strong><br>
+        <label><input type="radio" name="fontsize" value="small"> Малий</label><br>
+        <label><input type="radio" name="fontsize" value="normal"> Звичайний</label><br>
+        <label><input type="radio" name="fontsize" value="large"> Великий</label>
+      </div>
+    </section>
+
+    <!-- Картки -->
+    <section id="cards-section" class="hidden">
+      <h2 id="current-deck-title">Картки</h2>
+      <div class="top-row">
+        <div id="counter">0 / 0</div>
+        <div id="stats">Знаю: 0 • Ще вчити: 0</div>
+        <div id="timer-total">Час: 00:00</div>
+        <button id="star-btn" class="secondary small-star">☆ Не позначено</button>
+      </div>
+
+      <div class="card">
+        <div id="card-front" class="word-de">—</div>
+        <div id="card-back" class="word-uk hidden">—</div>
+      </div>
+
+      <div id="timer-word" class="mini-hint hidden">Час на слово: — с</div>
+
+      <div class="controls">
+        <button id="show-answer-btn">Показати переклад</button>
+        <button id="know-btn" class="secondary hidden">Знаю</button>
+        <button id="dont-know-btn" class="secondary hidden">Ще вчити</button>
+      </div>
+
+      <div class="session-end-row">
+        <button id="end-session-btn" class="secondary danger">Завершити сеанс</button>
+      </div>
+
+      <div id="finished" class="finished hidden">
+        <p>Сесію завершено ✅</p>
+        <p id="finished-text"></p>
+        <button id="restart-btn" class="secondary">Пройти ще раз</button>
+        <button id="back-to-input-btn" class="secondary">Повернутися до списків</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <small>Усе зберігається локально в цьому браузері через <code>localStorage</code>. Нічого нікуди не відправляється.</small>
+  </footer>
+
+  <script>
+    const STORAGE_KEY = 'deuk_flashcards_v3';
+    const SESSION_KEY = 'deuk_flashcards_session_v1';
+
+    // ---- DOM ----
+    const navButtons = document.querySelectorAll('#main-nav button[data-view]');
+    const navTrainingBtn = document.getElementById('nav-training');
+
+    const homeSection = document.getElementById('home-section');
+    const decksSection = document.getElementById('decks-section');
+    const inputSection = document.getElementById('input-section');
+    const settingsSection = document.getElementById('settings-section');
+    const cardsSection = document.getElementById('cards-section');
+
+    const statsOverviewEl = document.getElementById('stats-overview');
+    const heatmapEl = document.getElementById('heatmap');
+
+    const deckListEl = document.getElementById('deck-list');
+    const resumeSessionEl = document.getElementById('resume-session');
+    const shuffleToggle = document.getElementById('shuffle-toggle');
+    const enableWordTimer = document.getElementById('enable-word-timer');
+    const wordTimerSecondsInput = document.getElementById('word-timer-seconds');
+
+    const textArea = document.getElementById('words-text');
+    const parseTextBtn = document.getElementById('parse-text-btn');
+    const fileInput = document.getElementById('file-input');
+    const parseFileBtn = document.getElementById('parse-file-btn');
+    const parseResult = document.getElementById('parse-result');
+    const deckNameInput = document.getElementById('deck-name');
+    const saveStartBtn = document.getElementById('save-start-btn');
+
+    const singleTargetDeckSelect = document.getElementById('single-target-deck');
+    const singleArticleInput = document.getElementById('single-article');
+    const singleDeInput = document.getElementById('single-de');
+    const singleUkInput = document.getElementById('single-uk');
+    const singleExDeInput = document.getElementById('single-ex-de');
+    const singleExUkInput = document.getElementById('single-ex-uk');
+    const addSingleBtn = document.getElementById('add-single-btn');
+    const manualPreview = document.getElementById('manual-preview');
+
+    const currentDeckTitle = document.getElementById('current-deck-title');
+    const counterEl = document.getElementById('counter');
+    const statsEl = document.getElementById('stats');
+    const cardFront = document.getElementById('card-front');
+    const cardBack = document.getElementById('card-back');
+    const timerTotalEl = document.getElementById('timer-total');
+    const timerWordEl = document.getElementById('timer-word');
+
+    const showAnswerBtn = document.getElementById('show-answer-btn');
+    const knowBtn = document.getElementById('know-btn');
+    const dontKnowBtn = document.getElementById('dont-know-btn');
+    const endSessionBtn = document.getElementById('end-session-btn');
+    const starBtn = document.getElementById('star-btn');
+    const finishedBlock = document.getElementById('finished');
+    const finishedText = document.getElementById('finished-text');
+    const restartBtn = document.getElementById('restart-btn');
+    const backToInputBtn = document.getElementById('back-to-input-btn');
+
+    const quickNewBtn = document.getElementById('quick-new');
+    const quickDecksBtn = document.getElementById('quick-decks');
+    const quickTrainingBtn = document.getElementById('quick-training');
+
+    const themeRadios = document.querySelectorAll('input[name="theme"]');
+    const fontRadios = document.querySelectorAll('input[name="fontsize"]');
+
+    // ---- State ----
+    let appState = {
+      decks: [],
+      activeDeckId: null,
+      settings: {
+        shuffle: false,
+        perWordTimerEnabled: false,
+        perWordSeconds: 20,
+        theme: 'dark',
+        fontSize: 'normal'
+      },
+      history: {} // 'YYYY-MM-DD': {cards, known, unknown, timeMs}
+    };
+
+    let session = null;
+    let bulkCards = [];
+    let manualCards = [];
+    let lastParsedCards = [];
+
+    let sessionTimerId = null;
+    let wordTimerId = null;
+    let wordTimerRemaining = 0;
+
+    function getTodayKey() {
+      return new Date().toISOString().slice(0, 10);
+    }
+    function getOrCreateTodayHistory() {
+      const key = getTodayKey();
+      if (!appState.history[key]) {
+        appState.history[key] = { cards: 0, known: 0, unknown: 0, timeMs: 0 };
+      }
+      return appState.history[key];
+    }
+
+    function formatMinutes(ms) {
+      const totalSec = Math.floor(ms / 1000);
+      const m = Math.floor(totalSec / 60);
+      const s = totalSec % 60;
+      return m + 'хв ' + s + 'с';
+    }
+    function formatTimeHHMMSS(ms) {
+      const totalSec = Math.floor(ms / 1000);
+      const h = Math.floor(totalSec / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      const pad = x => (x < 10 ? '0' + x : '' + x);
+      if (h > 0) return `${h}:${pad(m)}:${pad(s)}`;
+      return `${pad(m)}:${pad(s)}`;
+    }
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    // ---- Storage ----
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (data && Array.isArray(data.decks)) {
+          appState.decks = data.decks;
+          appState.activeDeckId = data.activeDeckId || null;
+          if (data.settings) {
+            appState.settings = {
+              shuffle: !!data.settings.shuffle,
+              perWordTimerEnabled: !!data.settings.perWordTimerEnabled,
+              perWordSeconds: data.settings.perWordSeconds || 20,
+              theme: data.settings.theme || 'dark',
+              fontSize: data.settings.fontSize || 'normal'
+            };
+          }
+          if (data.history && typeof data.history === 'object') {
+            appState.history = data.history;
+          }
+        }
+      } catch (e) {
+        console.warn('Помилка читання localStorage', e);
+      }
+    }
+
+    function normalizeDecks() {
+      const now = Date.now();
+      appState.decks.forEach(deck => {
+        if (typeof deck.totalTimeMs !== 'number') deck.totalTimeMs = 0;
+        deck.cards.forEach(card => {
+          if (typeof card.known !== 'number') card.known = 0;
+          if (typeof card.unknown !== 'number') card.unknown = 0;
+          if (typeof card.starred !== 'boolean') card.starred = false;
+          if (typeof card.srsStage !== 'number') card.srsStage = 0;
+          if (typeof card.nextReviewAt !== 'number') card.nextReviewAt = now;
+          if (typeof card.lastReviewedAt !== 'number') card.lastReviewedAt = 0;
+          if (typeof card.exDe !== 'string') card.exDe = '';
+          if (typeof card.exUk !== 'string') card.exUk = '';
+          if (typeof card.article !== 'string') card.article = '';
+        });
+      });
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.warn('Помилка збереження localStorage', e);
+      }
+    }
+
+    function loadSessionFromStorage() {
+      try {
+        const raw = localStorage.getItem(SESSION_KEY);
+        if (!raw) return null;
+        const s = JSON.parse(raw);
+        const deck = getDeckById(s.deckId);
+        if (!deck) {
+          localStorage.removeItem(SESSION_KEY);
+          return null;
+        }
+        return s;
+      } catch (e) {
+        console.warn('Помилка читання сесії', e);
+        return null;
+      }
+    }
+
+    function saveSessionToStorage() {
+      try {
+        if (!session) {
+          localStorage.removeItem(SESSION_KEY);
+          return;
+        }
+        const { sessionStartAt, ...rest } = session;
+        localStorage.setItem(SESSION_KEY, JSON.stringify(rest));
+      } catch (e) {
+        console.warn('Помилка збереження сесії', e);
+      }
+    }
+
+    function getDeckById(id) {
+      return appState.decks.find(d => d.id === id) || null;
+    }
+
+    // ---- Навігація ----
+    function showView(view) {
+      [homeSection, decksSection, inputSection, settingsSection].forEach(sec => sec.classList.add('hidden'));
+      if (view === 'home') homeSection.classList.remove('hidden');
+      if (view === 'decks') decksSection.classList.remove('hidden');
+      if (view === 'new') inputSection.classList.remove('hidden');
+      if (view === 'settings') settingsSection.classList.remove('hidden');
+
+      navButtons.forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === view);
+      });
+      navTrainingBtn.classList.remove('active');
+    }
+
+    navButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const view = btn.dataset.view;
+        if (!cardsSection.classList.contains('hidden') && session) {
+          if (!confirm('Завершити поточний сеанс і повернутися до меню? Прогрес буде збережено.')) {
+            return;
+          }
+          pauseSession();
+        }
+        showView(view);
+        if (view === 'home') renderStatsOverview();
+      });
+    });
+
+    navTrainingBtn.addEventListener('click', () => {
+      if (session) {
+        enterSessionUI();
+        startSessionTimer();
+        showCurrentCard();
+        updateStatsUI();
+        return;
+      }
+      const s = loadSessionFromStorage();
+      if (s) {
+        session = s;
+        session.sessionStartAt = Date.now();
+        enterSessionUI();
+        startSessionTimer();
+        showCurrentCard();
+        updateStatsUI();
+      } else {
+        alert('Немає активного сеансу. Спочатку обери список слів і почни навчання.');
+      }
+    });
+
+    quickNewBtn.addEventListener('click', () => showView('new'));
+    quickDecksBtn.addEventListener('click', () => showView('decks'));
+    quickTrainingBtn.addEventListener('click', () => navTrainingBtn.click());
+
+    // ---- Тема і шрифт ----
+    function applyThemeAndFont() {
+      document.body.classList.toggle('theme-light', appState.settings.theme === 'light');
+      const size = appState.settings.fontSize;
+      let fs = '16px';
+      if (size === 'small') fs = '14px';
+      if (size === 'large') fs = '18px';
+      document.documentElement.style.fontSize = fs;
+
+      themeRadios.forEach(r => r.checked = (r.value === appState.settings.theme));
+      fontRadios.forEach(r => r.checked = (r.value === appState.settings.fontSize));
+    }
+
+    themeRadios.forEach(r => {
+      r.addEventListener('change', () => {
+        appState.settings.theme = r.value;
+        applyThemeAndFont();
+        saveState();
+      });
+    });
+    fontRadios.forEach(r => {
+      r.addEventListener('change', () => {
+        appState.settings.fontSize = r.value;
+        applyThemeAndFont();
+        saveState();
+      });
+    });
+
+    // ---- Decks ----
+    function computeDeckStats(deck) {
+      let total = deck.cards.length;
+      let known = 0;
+      let unknown = 0;
+      let starred = 0;
+      let due = 0;
+      const now = Date.now();
+      deck.cards.forEach(c => {
+        known += c.known || 0;
+        unknown += c.unknown || 0;
+        if (c.starred) starred++;
+        if (!c.nextReviewAt || c.nextReviewAt <= now) due++;
+      });
+      const totalTimeMs = deck.totalTimeMs || 0;
+      return { total, known, unknown, starred, due, totalTimeMs };
+    }
+
+    function modeLabel(mode) {
+      if (mode === 'starred') return 'лише ★';
+      if (mode === 'hard') return 'слова "Ще вчити"';
+      if (mode === 'srs') return 'SRS (слова на сьогодні)';
+      return 'усі слова';
+    }
+
+    function renderDeckList() {
+      deckListEl.innerHTML = '';
+      if (!appState.decks.length) {
+        const p = document.createElement('p');
+        p.className = 'deck-list-empty';
+        p.textContent = 'Поки що немає жодного списку. Створи перший за допомогою меню «Новий список».';
+        deckListEl.appendChild(p);
+        return;
+      }
+
+      appState.decks.forEach(deck => {
+        const stats = computeDeckStats(deck);
+        const wrap = document.createElement('div');
+        wrap.className = 'deck-item';
+
+        const headerRow = document.createElement('div');
+        headerRow.className = 'deck-header-row';
+
+        const nameEl = document.createElement('div');
+        nameEl.className = 'deck-name';
+        nameEl.textContent = deck.name;
+
+        const metaEl = document.createElement('div');
+        metaEl.className = 'deck-meta';
+        metaEl.textContent =
+          `${stats.total} слів • ★ ${stats.starred} • ` +
+          `Знаю:${stats.known} / Ще:${stats.unknown} • ` +
+          `До повторення сьогодні: ${stats.due} • Час: ${formatMinutes(stats.totalTimeMs)}`;
+
+        headerRow.appendChild(nameEl);
+        headerRow.appendChild(metaEl);
+
+        const btnRow = document.createElement('div');
+        btnRow.className = 'deck-buttons';
+
+        const learnBtn = document.createElement('button');
+        learnBtn.textContent = 'Вивчати (усі слова)';
+        learnBtn.className = 'secondary';
+        learnBtn.addEventListener('click', () => startSession(deck, 'all'));
+
+        const starredBtn = document.createElement('button');
+        starredBtn.textContent = 'Вчити тільки ★';
+        starredBtn.className = 'secondary';
+        starredBtn.addEventListener('click', () => startSession(deck, 'starred'));
+
+        const hardBtn = document.createElement('button');
+        hardBtn.textContent = 'Вчити "Ще вчити"';
+        hardBtn.className = 'secondary';
+        hardBtn.addEventListener('click', () => startSession(deck, 'hard'));
+
+        const srsBtn = document.createElement('button');
+        srsBtn.textContent = 'SRS: слова на сьогодні';
+        srsBtn.className = 'secondary';
+        srsBtn.addEventListener('click', () => startSession(deck, 'srs'));
+
+        const addWordBtn = document.createElement('button');
+        addWordBtn.textContent = '➕ Додати слово';
+        addWordBtn.className = 'secondary';
+        addWordBtn.addEventListener('click', () => {
+          showView('new');
+          singleTargetDeckSelect.value = deck.id;
+          alert('У формі нижче введи слово — воно буде додане до списку: ' + deck.name);
+        });
+
+        const exportBtn = document.createElement('button');
+        exportBtn.textContent = 'Експорт';
+        exportBtn.className = 'secondary';
+        exportBtn.addEventListener('click', () => exportDeck(deck));
+
+        const deleteBtn = document.createElement('button');
+        deleteBtn.textContent = 'Видалити список';
+        deleteBtn.className = 'danger';
+        deleteBtn.addEventListener('click', () => {
+          if (confirm(`Справді видалити список "${deck.name}"?`)) {
+            appState.decks = appState.decks.filter(d => d.id !== deck.id);
+            if (appState.activeDeckId === deck.id) appState.activeDeckId = null;
+            saveState();
+            renderDeckList();
+            renderDeckOptionsForManualAdd();
+            renderResumeBanner();
+          }
+        });
+
+        btnRow.appendChild(learnBtn);
+        btnRow.appendChild(starredBtn);
+        btnRow.appendChild(hardBtn);
+        btnRow.appendChild(srsBtn);
+        btnRow.appendChild(addWordBtn);
+        btnRow.appendChild(exportBtn);
+        btnRow.appendChild(deleteBtn);
+
+        wrap.appendChild(headerRow);
+        wrap.appendChild(btnRow);
+
+        deckListEl.appendChild(wrap);
+      });
+
+      renderDeckOptionsForManualAdd();
+    }
+
+    function renderDeckOptionsForManualAdd() {
+      const prev = singleTargetDeckSelect.value || '';
+      singleTargetDeckSelect.innerHTML = '';
+      const optNew = document.createElement('option');
+      optNew.value = '';
+      optNew.textContent = '(Новий список, який ти зараз створюєш)';
+      singleTargetDeckSelect.appendChild(optNew);
+
+      appState.decks.forEach(deck => {
+        const opt = document.createElement('option');
+        opt.value = deck.id;
+        opt.textContent = deck.name;
+        singleTargetDeckSelect.appendChild(opt);
+      });
+
+      const exists = Array.from(singleTargetDeckSelect.options).some(o => o.value === prev);
+      if (exists) singleTargetDeckSelect.value = prev;
+    }
+
+    // ---- Resume ----
+    function renderResumeBanner() {
+      resumeSessionEl.classList.add('hidden');
+      resumeSessionEl.innerHTML = '';
+      const s = loadSessionFromStorage();
+      if (!s) return;
+      const deck = getDeckById(s.deckId);
+      if (!deck) return;
+
+      const label = modeLabel(s.mode);
+      resumeSessionEl.classList.remove('hidden');
+      resumeSessionEl.innerHTML =
+        `Є незавершений сеанс у списку <strong>${deck.name}</strong> (${label}), прогрес: ${s.position} / ${s.order.length}. ` +
+        `<button id="resume-btn">Продовжити</button> ` +
+        `<button id="discard-btn" class="secondary">Скинути</button>`;
+
+      document.getElementById('resume-btn').addEventListener('click', () => {
+        session = s;
+        session.sessionStartAt = Date.now();
+        enterSessionUI();
+        startSessionTimer();
+        showCurrentCard();
+        updateStatsUI();
+      });
+
+      document.getElementById('discard-btn').addEventListener('click', () => {
+        localStorage.removeItem(SESSION_KEY);
+        resumeSessionEl.classList.add('hidden');
+        session = null;
+      });
+    }
+
+    // ---- Parsing / manual add ----
+    function parseLines(rawText) {
+      const lines = rawText
+        .split(/[\r\n]+/)
+        .map(l => l.trim())
+        .filter(l => l.length > 0);
+
+      const parsed = [];
+      const errors = [];
+
+      lines.forEach((line, idx) => {
+        const cells = line.split(/[\t;,]/).map(c => c.trim()).filter(Boolean);
+        if (cells.length < 2) {
+          errors.push({ lineNumber: idx + 1, content: line });
+          return;
+        }
+        const de = cells[0];
+        const ukParts = cells.slice(1);
+        const uk = ukParts.join(' / ');
+        parsed.push({ de, uk });
+      });
+
+      return { parsed, errors };
+    }
+
+    function updateManualPreview() {
+      const totalManual = manualCards.length;
+      if (!totalManual) {
+        manualPreview.classList.add('hidden');
+        manualPreview.innerHTML = '';
+        return;
+      }
+      manualPreview.classList.remove('hidden');
+      const preview = manualCards.slice(-3).map(c => {
+        const article = c.article ? c.article + ' ' : '';
+        return `${article}${c.de} — ${c.uk}` + (c.exDe ? ` (наприклад: ${c.exDe})` : '');
+      }).join('<br>');
+      manualPreview.innerHTML =
+        `Додано вручну слів у новий список: <strong>${totalManual}</strong><br>` +
+        (preview ? 'Останні додані:<br>' + preview : '');
+    }
+
+    function showParseResult(bulkParsed, errors) {
+      lastParsedCards = bulkParsed.concat(manualCards);
+      parseResult.classList.remove('hidden');
+      deckNameInput.classList.remove('hidden');
+      saveStartBtn.classList.remove('hidden');
+
+      if (!lastParsedCards.length) {
+        parseResult.style.borderColor = 'rgba(248, 113, 113, 0.7)';
+        parseResult.innerHTML =
+          '❌ У списку поки немає жодного слова. Додай їх текстом/файлом або вручну.';
+        return;
+      }
+
+      parseResult.style.borderColor = 'rgba(56, 189, 248, 0.7)';
+      let html = `✅ У поточному новому списку <strong>${lastParsedCards.length}</strong> слів: `;
+      html += `${bulkParsed.length} з тексту/файлу + ${manualCards.length} додано вручну.`;
+      if (errors.length) {
+        const sample = errors.slice(0, 5).map(e =>
+          'рядок ' + e.lineNumber + ': <code>' + e.content + '</code>'
+        ).join('<br>');
+        html += '<br><br>⚠ Пропущено ' + errors.length + ' рядків (з тексту/файлу). Приклади:<br>' + sample;
+      }
+      parseResult.innerHTML = html;
+    }
+
+    parseTextBtn.addEventListener('click', () => {
+      const raw = textArea.value || '';
+      const { parsed, errors } = parseLines(raw);
+      bulkCards = parsed;
+      showParseResult(bulkCards, errors);
+    });
+
+    parseFileBtn.addEventListener('click', () => {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) {
+        alert('Будь ласка, вибери файл .csv або .txt');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const raw = reader.result || '';
+        const { parsed, errors } = parseLines(raw);
+        bulkCards = parsed;
+        showParseResult(bulkCards, errors);
+      };
+      reader.onerror = () => alert('Помилка читання файлу');
+      reader.readAsText(file, 'utf-8');
+    });
+
+    addSingleBtn.addEventListener('click', () => {
+      const targetDeckId = singleTargetDeckSelect.value;
+      const article = singleArticleInput.value.trim();
+      const de = singleDeInput.value.trim();
+      const uk = singleUkInput.value.trim();
+      const exDe = singleExDeInput.value.trim();
+      const exUk = singleExUkInput.value.trim();
+
+      if (!de || !uk) {
+        alert('Потрібно вказати слово німецькою та переклад українською.');
+        return;
+      }
+
+      if (targetDeckId) {
+        const deck = getDeckById(targetDeckId);
+        if (!deck) {
+          alert('Не знайдено обраний список.');
+          return;
+        }
+        const now = Date.now();
+        const card = {
+          id: 'c' + deck.cards.length + '-' + now,
+          de,
+          uk,
+          article,
+          exDe,
+          exUk,
+          known: 0,
+          unknown: 0,
+          starred: false,
+          srsStage: 0,
+          nextReviewAt: now,
+          lastReviewedAt: 0
+        };
+        deck.cards.push(card);
+        saveState();
+        renderDeckList();
+        singleArticleInput.value = '';
+        singleDeInput.value = '';
+        singleUkInput.value = '';
+        singleExDeInput.value = '';
+        singleExUkInput.value = '';
+        alert('Слово додано до списку: ' + deck.name);
+      } else {
+        manualCards.push({ de, uk, article, exDe, exUk });
+        singleArticleInput.value = '';
+        singleDeInput.value = '';
+        singleUkInput.value = '';
+        singleExDeInput.value = '';
+        singleExUkInput.value = '';
+        updateManualPreview();
+        showParseResult(bulkCards, []);
+      }
+    });
+
+    saveStartBtn.addEventListener('click', () => {
+      if (!lastParsedCards.length) {
+        alert('Спочатку додай хоча б одне слово (текстом/файлом або вручну).');
+        return;
+      }
+      const nameRaw = deckNameInput.value.trim();
+      const name = nameRaw || ('Список від ' + new Date().toLocaleString('uk-UA'));
+
+      const deckId = 'deck-' + Date.now();
+      const now = Date.now();
+      const cards = lastParsedCards.map((c, idx) => ({
+        id: 'c' + idx,
+        de: c.de,
+        uk: c.uk,
+        article: c.article || '',
+        exDe: c.exDe || '',
+        exUk: c.exUk || '',
+        known: 0,
+        unknown: 0,
+        starred: false,
+        srsStage: 0,
+        nextReviewAt: now,
+        lastReviewedAt: 0
+      }));
+
+      const newDeck = {
+        id: deckId,
+        name,
+        createdAt: now,
+        totalTimeMs: 0,
+        cards
+      };
+
+      appState.decks.push(newDeck);
+      appState.activeDeckId = deckId;
+      saveState();
+      renderDeckList();
+      renderResumeBanner();
+
+      parseResult.classList.add('hidden');
+      deckNameInput.classList.add('hidden');
+      saveStartBtn.classList.add('hidden');
+      deckNameInput.value = '';
+      bulkCards = [];
+      manualCards = [];
+      lastParsedCards = [];
+      updateManualPreview();
+
+      startSession(newDeck, 'all');
+    });
+
+    // ---- Session settings ----
+    function initSessionSettingsUI() {
+      shuffleToggle.checked = !!appState.settings.shuffle;
+      enableWordTimer.checked = !!appState.settings.perWordTimerEnabled;
+      wordTimerSecondsInput.value = appState.settings.perWordSeconds || 20;
+
+      shuffleToggle.addEventListener('change', () => {
+        appState.settings.shuffle = shuffleToggle.checked;
+        saveState();
+      });
+      enableWordTimer.addEventListener('change', () => {
+        appState.settings.perWordTimerEnabled = enableWordTimer.checked;
+        saveState();
+      });
+      wordTimerSecondsInput.addEventListener('change', () => {
+        let v = parseInt(wordTimerSecondsInput.value, 10);
+        if (isNaN(v) || v < 3) v = 3;
+        if (v > 120) v = 120;
+        wordTimerSecondsInput.value = v;
+        appState.settings.perWordSeconds = v;
+        saveState();
+      });
+    }
+
+    // ---- SRS ----
+    function nextIntervalMs(stage) {
+      const hour = 60 * 60 * 1000;
+      if (stage <= 0) return 6 * hour;
+      if (stage === 1) return 24 * hour;
+      if (stage === 2) return 3 * 24 * hour;
+      return 7 * 24 * hour;
+    }
+
+    // ---- Timers ----
+    function startSessionTimer() {
+      stopSessionTimer(false);
+      if (!session) return;
+      const deck = getDeckById(session.deckId);
+      if (!deck) return;
+      session.sessionStartAt = Date.now();
+      timerTotalEl.textContent = 'Час: 00:00';
+      sessionTimerId = setInterval(() => {
+        const base = deck.totalTimeMs || 0;
+        const now = Date.now();
+        const elapsed = now - (session.sessionStartAt || now);
+        timerTotalEl.textContent = 'Час: ' + formatTimeHHMMSS(base + elapsed);
+      }, 1000);
+    }
+
+    function stopSessionTimer(addToDeck) {
+      if (sessionTimerId) {
+        clearInterval(sessionTimerId);
+        sessionTimerId = null;
+      }
+      if (session && addToDeck) {
+        const deck = getDeckById(session.deckId);
+        if (deck && session.sessionStartAt) {
+          const elapsed = Date.now() - session.sessionStartAt;
+          deck.totalTimeMs = (deck.totalTimeMs || 0) + elapsed;
+
+          const today = getOrCreateTodayHistory();
+          today.timeMs += elapsed;
+
+          saveState();
+          renderDeckList();
+          renderStatsOverview();
+        }
+      }
+      timerTotalEl.textContent = 'Час: 00:00';
+    }
+
+    function clearWordTimer() {
+      if (wordTimerId) {
+        clearInterval(wordTimerId);
+        wordTimerId = null;
+      }
+      timerWordEl.classList.add('hidden');
+      timerWordEl.textContent = 'Час на слово: — с';
+    }
+
+    function startWordTimer(seconds) {
+      clearWordTimer();
+      if (!session) return;
+      if (!appState.settings.perWordTimerEnabled) return;
+      const sec = parseInt(seconds, 10);
+      if (!sec || sec <= 0) return;
+
+      wordTimerRemaining = sec;
+      timerWordEl.classList.remove('hidden');
+      timerWordEl.textContent = 'Час на слово: ' + wordTimerRemaining + ' с';
+
+      wordTimerId = setInterval(() => {
+        wordTimerRemaining -= 1;
+        if (wordTimerRemaining <= 0) {
+          clearWordTimer();
+          handleWordTimeout();
+        } else {
+          timerWordEl.textContent = 'Час на слово: ' + wordTimerRemaining + ' с';
+        }
+      }, 1000);
+    }
+
+    function handleWordTimeout() {
+      if (!session) return;
+      const deck = getDeckById(session.deckId);
+      if (!deck) return;
+      if (session.position >= session.order.length) return;
+
+      const idxInDeck = session.order[session.position];
+      const card = deck.cards[idxInDeck];
+
+      cardBack.classList.remove('hidden');
+      showAnswerBtn.classList.add('hidden');
+      knowBtn.classList.add('hidden');
+      dontKnowBtn.classList.add('hidden');
+
+      const now = Date.now();
+      card.unknown = (card.unknown || 0) + 1;
+      card.lastReviewedAt = now;
+      card.srsStage = 0;
+      card.nextReviewAt = now + nextIntervalMs(0);
+
+      session.sessionUnknown++;
+
+      const today = getOrCreateTodayHistory();
+      today.cards++;
+      today.unknown++;
+
+      session.position++;
+
+      saveState();
+      saveSessionToStorage();
+      renderDeckList();
+      updateStatsUI();
+      renderStatsOverview();
+
+      setTimeout(() => showCurrentCard(), 700);
+    }
+
+    // ---- Session ----
+    function startSession(deck, mode) {
+      let indices = deck.cards.map((_, i) => i);
+      const now = Date.now();
+
+      if (mode === 'starred') {
+        indices = indices.filter(i => deck.cards[i].starred);
+        if (!indices.length) {
+          alert('У цьому списку немає жодного позначеного ★ слова.');
+          return;
+        }
+      } else if (mode === 'hard') {
+        indices = indices.filter(i => {
+          const c = deck.cards[i];
+          return (c.unknown || 0) > (c.known || 0);
+        });
+        if (!indices.length) {
+          alert('Немає слів, які позначені як "Ще вчити" (unknown > known).');
+          return;
+        }
+      } else if (mode === 'srs') {
+        indices = indices.filter(i => {
+          const c = deck.cards[i];
+          return !c.nextReviewAt || c.nextReviewAt <= now;
+        });
+        if (!indices.length) {
+          alert('На сьогодні немає слів до повторення за SRS.');
+          return;
+        }
+      }
+
+      if (!indices.length) {
+        alert('У цьому списку немає слів.');
+        return;
+      }
+
+      const orderBase = indices.slice();
+      const order = appState.settings.shuffle ? shuffle(orderBase) : orderBase;
+
+      session = {
+        deckId: deck.id,
+        mode,
+        order,
+        position: 0,
+        sessionKnown: 0,
+        sessionUnknown: 0,
+        sessionStartAt: Date.now()
+      };
+      appState.activeDeckId = deck.id;
+      saveState();
+      saveSessionToStorage();
+
+      enterSessionUI();
+      startSessionTimer();
+      showCurrentCard();
+      updateStatsUI();
+    }
+
+    function enterSessionUI() {
+      const deck = getDeckById(session.deckId);
+      if (!deck) return;
+      const label = modeLabel(session.mode);
+      currentDeckTitle.textContent = deck.name + ' — ' + label;
+
+      homeSection.classList.add('hidden');
+      decksSection.classList.add('hidden');
+      inputSection.classList.add('hidden');
+      settingsSection.classList.add('hidden');
+      cardsSection.classList.remove('hidden');
+      finishedBlock.classList.add('hidden');
+
+      navButtons.forEach(btn => btn.classList.remove('active'));
+      navTrainingBtn.classList.add('active');
+    }
+
+    function showCurrentCard() {
+      clearWordTimer();
+      if (!session) return;
+      if (session.position >= session.order.length) {
+        finishSession();
+        return;
+      }
+
+      const deck = getDeckById(session.deckId);
+      if (!deck) return;
+
+      const idxInDeck = session.order[session.position];
+      const card = deck.cards[idxInDeck];
+
+      const articleHtml = card.article ? `<span class="article">${card.article}</span>` : '';
+      cardFront.innerHTML =
+        articleHtml +
+        `<span>${card.de}</span>` +
+        (card.exDe ? `<span class="example">${card.exDe}</span>` : '');
+      cardBack.innerHTML =
+        `<span>${card.uk}</span>` +
+        (card.exUk ? `<span class="example">${card.exUk}</span>` : '');
+      cardBack.classList.add('hidden');
+
+      showAnswerBtn.classList.remove('hidden');
+      knowBtn.classList.add('hidden');
+      dontKnowBtn.classList.add('hidden');
+
+      counterEl.textContent = (session.position + 1) + ' / ' + session.order.length;
+
+      updateStarButton(card);
+
+      if (appState.settings.perWordTimerEnabled) {
+        startWordTimer(appState.settings.perWordSeconds);
+      }
+    }
+
+    function updateStatsUI() {
+      if (!session) {
+        statsEl.textContent = 'Знаю: 0 • Ще вчити: 0';
+        return;
+      }
+      statsEl.textContent = 'Знаю: ' + session.sessionKnown + ' • Ще вчити: ' + session.sessionUnknown;
+    }
+
+    function finishSession() {
+      if (!session) return;
+      stopSessionTimer(true);
+      clearWordTimer();
+
+      finishedBlock.classList.remove('hidden');
+      showAnswerBtn.classList.add('hidden');
+      knowBtn.classList.add('hidden');
+      dontKnowBtn.classList.add('hidden');
+
+      finishedText.textContent =
+        'У цій сесії ти відмітив(ла) як "знаю" — ' +
+        session.sessionKnown + ', "ще вчити" — ' + session.sessionUnknown + '.';
+
+      localStorage.removeItem(SESSION_KEY);
+      renderStatsOverview();
+    }
+
+    function pauseSession() {
+      if (!session) return;
+      stopSessionTimer(true);
+      clearWordTimer();
+      saveSessionToStorage();
+      cardsSection.classList.add('hidden');
+      finishedBlock.classList.add('hidden');
+      decksSection.classList.remove('hidden');
+      homeSection.classList.remove('hidden');
+      renderResumeBanner();
+      renderStatsOverview();
+
+      navButtons.forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === 'home');
+      });
+      navTrainingBtn.classList.remove('active');
+    }
+
+    showAnswerBtn.addEventListener('click', () => {
+      clearWordTimer();
+      cardBack.classList.remove('hidden');
+      showAnswerBtn.classList.add('hidden');
+      knowBtn.classList.remove('hidden');
+      dontKnowBtn.classList.remove('hidden');
+    });
+
+    function submitAnswer(isKnown) {
+      if (!session) return;
+      const deck = getDeckById(session.deckId);
+      if (!deck) return;
+      if (session.position >= session.order.length) return;
+
+      const idxInDeck = session.order[session.position];
+      const card = deck.cards[idxInDeck];
+      const now = Date.now();
+
+      card.lastReviewedAt = now;
+      const today = getOrCreateTodayHistory();
+      today.cards++;
+
+      if (isKnown) {
+        card.known = (card.known || 0) + 1;
+        card.srsStage = (card.srsStage || 0) + 1;
+        if (card.srsStage > 3) card.srsStage = 3;
+        card.nextReviewAt = now + nextIntervalMs(card.srsStage);
+        session.sessionKnown++;
+        today.known++;
+      } else {
+        card.unknown = (card.unknown || 0) + 1;
+        card.srsStage = 0;
+        card.nextReviewAt = now + nextIntervalMs(0);
+        session.sessionUnknown++;
+        today.unknown++;
+      }
+
+      session.position++;
+
+      saveState();
+      saveSessionToStorage();
+      renderDeckList();
+      updateStatsUI();
+      renderStatsOverview();
+      showCurrentCard();
+    }
+
+    knowBtn.addEventListener('click', () => submitAnswer(true));
+    dontKnowBtn.addEventListener('click', () => submitAnswer(false));
+
+    endSessionBtn.addEventListener('click', () => {
+      if (!session) return;
+      if (!confirm('Завершити поточний сеанс та повернутися до списків? Прогрес буде збережено, і ти зможеш продовжити пізніше.')) {
+        return;
+      }
+      pauseSession();
+    });
+
+    restartBtn.addEventListener('click', () => {
+      if (!session) return;
+      const deck = getDeckById(session.deckId);
+      if (!deck) return;
+      const mode = session.mode;
+      startSession(deck, mode);
+    });
+
+    backToInputBtn.addEventListener('click', () => {
+      stopSessionTimer(false);
+      clearWordTimer();
+      session = null;
+      localStorage.removeItem(SESSION_KEY);
+      cardsSection.classList.add('hidden');
+      finishedBlock.classList.add('hidden');
+      decksSection.classList.remove('hidden');
+      homeSection.classList.remove('hidden');
+      renderResumeBanner();
+      renderStatsOverview();
+    });
+
+    // ---- Star ----
+    function updateStarButton(card) {
+      starBtn.textContent = card.starred ? '★ Позначено' : '☆ Не позначено';
+    }
+
+    starBtn.addEventListener('click', () => {
+      if (!session) return;
+      const deck = getDeckById(session.deckId);
+      if (!deck) return;
+      const idxInDeck = session.order[session.position];
+      const card = deck.cards[idxInDeck];
+
+      card.starred = !card.starred;
+      saveState();
+      renderDeckList();
+      updateStarButton(card);
+    });
+
+    // ---- Export ----
+    function exportDeck(deck) {
+      const header = 'article;de;uk;exDe;exUk;known;unknown;starred;srsStage;nextReviewAt\n';
+      const lines = deck.cards.map(c => {
+        const cols = [
+          (c.article || '').replace(/;/g, ','),
+          (c.de || '').replace(/;/g, ','),
+          (c.uk || '').replace(/;/g, ','),
+          (c.exDe || '').replace(/;/g, ','),
+          (c.exUk || '').replace(/;/g, ','),
+          c.known || 0,
+          c.unknown || 0,
+          c.starred ? 1 : 0,
+          c.srsStage || 0,
+          c.nextReviewAt || 0
+        ];
+        return cols.join(';');
+      });
+      const content = header + lines.join('\n');
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = (deck.name || 'deck') + '.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // ---- Stats / heatmap ----
+    function renderStatsOverview() {
+      const history = appState.history || {};
+      const todayKey = getTodayKey();
+      const today = history[todayKey] || { cards: 0, known: 0, unknown: 0, timeMs: 0 };
+
+      let totalKnown = 0, totalUnknown = 0, totalCards = 0;
+      Object.values(history).forEach(d => {
+        totalKnown += d.known || 0;
+        totalUnknown += d.unknown || 0;
+        totalCards += d.cards || 0;
+      });
+      const totalAnswers = totalKnown + totalUnknown;
+      const accuracy = totalAnswers ? Math.round((totalKnown / totalAnswers) * 100) : 0;
+
+      let weekCards = 0, weekTime = 0;
+      const now = new Date();
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(now);
+        d.setDate(now.getDate() - i);
+        const key = d.toISOString().slice(0, 10);
+        const day = history[key];
+        if (day) {
+          weekCards += day.cards || 0;
+          weekTime += day.timeMs || 0;
+        }
+      }
+
+      statsOverviewEl.innerHTML = `
+        <p><strong>Сьогодні:</strong> ${today.cards} слів • точність ${
+          today.known + today.unknown
+            ? Math.round((today.known / (today.known + today.unknown)) * 100)
+            : 0
+        }% • час ${formatMinutes(today.timeMs || 0)}</p>
+        <p><strong>Останні 7 днів:</strong> ${weekCards} слів • час ${formatMinutes(weekTime)}</p>
+        <p><strong>Усього:</strong> вивчено відповідей: ${totalAnswers}, з них правильних: ${
+          totalKnown
+        } (${accuracy}%)</p>
+      `;
+
+      const days = [];
+      for (let i = 29; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const key = d.toISOString().slice(0, 10);
+        const day = history[key] || { cards: 0 };
+        days.push({ key, cards: day.cards });
+      }
+
+      const maxCards = days.reduce((m, d) => Math.max(m, d.cards), 0);
+      if (!maxCards) {
+        heatmapEl.classList.remove('hidden');
+        heatmapEl.innerHTML = '<div class="mini-hint">Почни навчання — тут з\'явиться міні-heatmap твоїх сесій за останній місяць.</div>';
+        return;
+      }
+
+      heatmapEl.classList.remove('hidden');
+      const row = document.createElement('div');
+      row.className = 'heatmap-row';
+
+      days.forEach(d => {
+        const cell = document.createElement('div');
+        cell.className = 'heat-cell';
+        const level = d.cards === 0 ? 0 :
+          d.cards <= maxCards * 0.25 ? 1 :
+          d.cards <= maxCards * 0.5 ? 2 :
+          d.cards <= maxCards * 0.75 ? 3 : 4;
+        let color;
+        if (level === 0) color = 'rgba(148, 163, 184, 0.3)';
+        if (level === 1) color = 'rgba(74, 222, 128, 0.35)';
+        if (level === 2) color = 'rgba(74, 222, 128, 0.6)';
+        if (level === 3) color = 'rgba(34, 197, 94, 0.8)';
+        if (level === 4) color = 'rgba(22, 163, 74, 1)';
+        cell.style.background = color;
+        cell.title = `${d.key}: ${d.cards} слів`;
+        row.appendChild(cell);
+      });
+
+      heatmapEl.innerHTML = '';
+      heatmapEl.appendChild(row);
+      const legend = document.createElement('div');
+      legend.className = 'mini-hint';
+      legend.style.marginTop = '6px';
+      legend.textContent = 'Активність за останні 30 днів (чим темніший квадрат — тим більше слів у цей день).';
+      heatmapEl.appendChild(legend);
+    }
+
+    // ---- Init ----
+    loadState();
+    normalizeDecks();
+    saveState();
+    applyThemeAndFont();
+    initSessionSettingsUI();
+    renderDeckList();
+    renderResumeBanner();
+    renderStatsOverview();
+
+    if (!textArea.value.trim()) {
+      textArea.value = "das Brot;хліб\nder Kopf;голова\ndie Tablette;таблетка\ndie Untersuchung;обстеження";
+    }
+
+    showView('home');
+  </script>
+</body>
+</html>
